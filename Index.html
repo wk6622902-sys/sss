@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لعبة ترتيب الحروف - 40 مستوى</title>
+    <style>
+        /* خلفية فضاء متحركة ونجوم */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+            background-size: 400% 400%;
+            animation: spaceBG 15s ease infinite;
+            color: #fff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            flex-direction: column;
+            overflow: hidden;
+            position: relative;
+        }
+
+        @keyframes spaceBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* طبقة النجوم المتحركة */
+        .stars {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            background-image: 
+                radial-gradient(2px 2px at 20px 30px, #eee, rgba(0,0,0,0)),
+                radial-gradient(2px 2px at 40px 70px, #fff, rgba(0,0,0,0)),
+                radial-gradient(1px 1px at 90px 40px, #fff, rgba(0,0,0,0)),
+                radial-gradient(2px 2px at 160px 120px, #ddd, rgba(0,0,0,0));
+            background-repeat: repeat;
+            background-size: 200px 200px;
+            animation: twinkle 4s linear infinite;
+        }
+
+        @keyframes twinkle {
+            0% { opacity: 0.5; transform: translateY(0); }
+            50% { opacity: 1; transform: translateY(-10px); }
+            100% { opacity: 0.5; transform: translateY(0); }
+        }
+
+        .game-container {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 30px;
+            border-radius: 20px;
+            backdrop-filter: blur(12px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            text-align: center;
+            width: 400px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            z-index: 10;
+        }
+        .level-header {
+            font-size: 16px;
+            color: #ff7675;
+            margin-bottom: 10px;
+            font-weight: bold;
+        }
+        h1 {
+            margin-bottom: 10px;
+            font-size: 24px;
+            color: #ffeaa7;
+            text-shadow: 0 0 10px rgba(255, 234, 167, 0.5);
+        }
+        .target-box {
+            font-size: 18px;
+            color: #74b9ff;
+            margin-bottom: 15px;
+            font-weight: bold;
+        }
+        .target-box span {
+            color: #fdcb6e;
+            font-size: 22px;
+        }
+        .letters-box {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        .letter-btn {
+            background: rgba(255, 255, 255, 0.2);
+            color: #fff;
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            font-size: 22px;
+            font-weight: bold;
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            cursor: pointer;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+            transition: 0.3s;
+        }
+        .letter-btn:hover {
+            background-color: #fdcb6e;
+            color: #2d3436;
+            transform: translateY(-3px) scale(1.05);
+        }
+        .letter-btn.used {
+            background-color: #636e72;
+            color: #b2bec3;
+            border-color: transparent;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        .input-display {
+            background: rgba(0, 0, 0, 0.4);
+            padding: 12px;
+            border-radius: 10px;
+            font-size: 26px;
+            letter-spacing: 5px;
+            min-height: 40px;
+            margin-bottom: 20px;
+            color: #55efc4;
+            font-weight: bold;
+        }
+        .actions {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        .btn {
+            padding: 10px 18px;
+            border: none;
+            border-radius: 10px;
+            font-size: 15px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.3s;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+        }
+        .btn-check {
+            background-color: #00b894;
+            color: white;
+            display: none;
+        }
+        .btn-check:hover {
+            background-color: #00cec9;
+            transform: translateY(-2px);
+        }
+        .btn-repeat {
+            background-color: #d63031;
+            color: white;
+            display: none;
+        }
+        .btn-repeat:hover {
+            background-color: #ff7675;
+            transform: translateY(-2px);
+        }
+        .btn-next {
+            background-color: #0984e3;
+            color: white;
+            display: none;
+        }
+        .btn-next:hover {
+            background-color: #74b9ff;
+            transform: translateY(-2px);
+        }
+        #message {
+            margin-top: 15px;
+            font-size: 18px;
+            font-weight: bold;
+            min-height: 24px;
+        }
+        .footer-credit {
+            margin-top: 20px;
+            font-size: 13px;
+            color: #b2bec3;
+            text-align: center;
+            background: rgba(0, 0, 0, 0.3);
+            padding: 8px 15px;
+            border-radius: 10px;
+            backdrop-filter: blur(5px);
+            z-index: 10;
+        }
+
+        /* نافذة الاحتفال (مودال) */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+        }
+        .modal-content {
+            background: linear-gradient(135deg, #6c5ce7, #a29bfe);
+            padding: 30px;
+            border-radius: 20px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            border: 2px solid #fff;
+            animation: popUp 0.4s ease;
+        }
+        @keyframes popUp {
+            0% { transform: scale(0.5); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .modal-content h2 {
+            color: #ffeaa7;
+            font-size: 28px;
+            margin-bottom: 10px;
+            text-shadow: 0 0 10px rgba(0,0,0,0.3);
+        }
+        .modal-content p {
+            color: #fff;
+            font-size: 18px;
+            margin-bottom: 20px;
+        }
+        .btn-celebrate {
+            background-color: #00b894;
+            color: white;
+            padding: 10px 25px;
+            font-size: 16px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: bold;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+            transition: 0.3s;
+        }
+        .btn-celebrate:hover {
+            background-color: #55efc4;
+            color: #2d3436;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="stars"></div>
+
+    <!-- نافذة الاحتفال كل 10 مستويات -->
+    <div id="celebrationModal" class="modal">
+        <div class="modal-content">
+            <h2 id="modalTitle">🌟 إنجاز رائع! 🌟</h2>
+            <p id="modalText">لقد اجتزت 10 مستويات بنجاح تام، واصل الإبداع!</p>
+            <button class="btn-celebrate" onclick="closeCelebration()">متابعة التحدي 🚀</button>
+        </div>
+    </div>
+
+    <div class="game-container">
+        <div class="level-header" id="levelIndicator">المستوى: 1 / 40</div>
+        <h1>لعبة ترتيب الحروف</h1>
+        <div class="target-box" id="instructionText">ما هو الحرف الذي يأتي بعد: <span id="targetLetter">?</span></div>
+        
+        <!-- حقل عرض الاختيار -->
+        <div id="userWord" class="input-display">-</div>
+
+        <!-- أزرار الحروف الاختيارية المبعثرة -->
+        <div id="lettersContainer" class="letters-box"></div>
+
+        <div class="actions">
+            <button id="checkBtn" class="btn btn-check" onclick="checkAnswer()">تحقق</button>
+            <button id="repeatBtn" class="btn btn-repeat" onclick="loadLevel()">إعادة السؤال</button>
+            <button id="nextBtn" class="btn btn-next" onclick="nextLevel()">التالي ➡</button>
+        </div>
+
+        <div id="message"></div>
+    </div>
+
+    <!-- حقوق النشر والتصميم -->
+    <div class="footer-credit">
+        تصميم: <strong>ولاء خالد علي العمامي</strong> و <strong>نسرين إبراهيم القطعاني</strong> &copy; 2026
+    </div>
+
+    <script>
+        const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+        let levelIndices = [];
+        let currentLevelIndex = 0;
+        let selectedChoice = null;
+        let isAnswerCorrect = false;
+
+        function initGame() {
+            levelIndices = [];
+            
+            let availableIndices = [];
+            for (let i = 0; i < alphabet.length - 1; i++) {
+                availableIndices.push(i);
+            }
+
+            availableIndices.sort(() => Math.random() - 0.5);
+
+            // توليد 40 مستوى بدون تكرار عشوائي متتالي
+            while (levelIndices.length < 40) {
+                let temp = [...availableIndices];
+                temp.sort(() => Math.random() - 0.5);
+                levelIndices = levelIndices.concat(temp);
+            }
+            
+            levelIndices = levelIndices.slice(0, 40);
+
+            currentLevelIndex = 0;
+            loadLevel();
+        }
+
+        function loadLevel() {
+            isAnswerCorrect = false;
+            selectedChoice = null;
+            document.getElementById('message').innerText = "";
+            document.getElementById('userWord').innerText = "-";
+            
+            document.getElementById('checkBtn').style.display = "none";
+            document.getElementById('repeatBtn').style.display = "none";
+            document.getElementById('nextBtn').style.display = "none";
+
+            const alphabetIndex = levelIndices[currentLevelIndex];
+            document.getElementById('levelIndicator').innerText = `المستوى: ${currentLevelIndex + 1} / 40`;
+
+            const prevLetter = alphabet[alphabetIndex];
+            const correctLetter = alphabet[alphabetIndex + 1];
+
+            document.getElementById('targetLetter').innerText = prevLetter;
+
+            let options = [correctLetter];
+            while (options.length < 4) {
+                const randChar = alphabet[Math.floor(Math.random() * alphabet.length)];
+                if (!options.includes(randChar) && randChar !== correctLetter) {
+                    options.push(randChar);
+                }
+            }
+
+            options = shuffleArray(options);
+            renderButtons(options, correctLetter);
+        }
+
+        function shuffleArray(array) {
+            let arr = [...array];
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        function renderButtons(options, correctLetter) {
+            const container = document.getElementById('lettersContainer');
+            container.innerHTML = '';
+            options.forEach((letter) => {
+                const btn = document.createElement('button');
+                btn.className = 'letter-btn';
+                btn.innerText = letter;
+                btn.onclick = () => selectOption(letter, btn);
+                container.appendChild(btn);
+            });
+        }
+
+        function selectOption(letter, btn) {
+            if (isAnswerCorrect) return;
+
+            document.querySelectorAll('.letter-btn').forEach(b => b.classList.remove('used'));
+            btn.classList.add('used');
+            selectedChoice = letter;
+            document.getElementById('userWord').innerText = letter;
+            
+            document.getElementById('checkBtn').style.display = "inline-block";
+        }
+
+        function checkAnswer() {
+            const msg = document.getElementById('message');
+            const alphabetIndex = levelIndices[currentLevelIndex];
+            const correctLetter = alphabet[alphabetIndex + 1];
+
+            if (!selectedChoice) return;
+
+            if (selectedChoice === correctLetter) {
+                isAnswerCorrect = true;
+                msg.style.color = "#55efc4";
+                msg.innerText = `🎉 أحسنت! إجابة صحيحة.`;
+                
+                document.getElementById('checkBtn').style.display = "none";
+                document.getElementById('repeatBtn').style.display = "none";
+
+                if (currentLevelIndex < levelIndices.length - 1) {
+                    document.getElementById('nextBtn').style.display = "inline-block";
+                } else {
+                    msg.innerText = "🏆 تهانينا! أتممت جميع الـ 40 مستوى بنجاح!";
+                    setTimeout(() => {
+                        initGame();
+                    }, 4000);
+                }
+            } else {
+                msg.style.color = "#ff7675";
+                msg.innerText = "❌ إجابة خاطئة، اضغط على إعادة السؤال.";
+                
+                document.getElementById('checkBtn').style.display = "none";
+                document.getElementById('repeatBtn').style.display = "inline-block";
+            }
+        }
+
+        function nextLevel() {
+            // التحقق إذا كان المستوى الحالي من مضاعفات الـ 10 (10، 20، 30) لعرض الاحتفال قبل الانتقال
+            if ((currentLevelIndex + 1) % 10 === 0 && currentLevelIndex < levelIndices.length - 1) {
+                showCelebration();
+            } else {
+                currentLevelIndex++;
+                loadLevel();
+            }
+        }
+
+        function showCelebration() {
+            const modal = document.getElementById('celebrationModal');
+            document.getElementById('modalText').innerText = `لقد اجتزت ${currentLevelIndex + 1} مستوى بنجاح تام، بطل حقيقي!`;
+            modal.style.display = 'flex';
+        }
+
+        function closeCelebration() {
+            document.getElementById('celebrationModal').style.display = 'none';
+            currentLevelIndex++;
+            loadLevel();
+        }
+
+        window.onload = initGame;
+    </script>
+
+</body>
+</html>
